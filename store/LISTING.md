@@ -16,7 +16,7 @@
 | File | `dist/PaperChat-1.0.0.apk` (firmato con la chiave di rilascio) |
 | Icona | `store/icon_100.png` (100×100) |
 | Screenshot | `store/screenshots/*.png`: 8 schermate in inglese, 480×800 (risoluzione del Kompakt), chat inventate |
-| Codice sorgente | https://github.com/NOMEUTENTE/paperchat (da completare dopo aver creato il repository) |
+| Codice sorgente | https://github.com/stefanodisanza/paperchat |
 | Licenza | GPLv3 (il motore delle chiamate viene da Telegram X): il codice sorgente va pubblicato, vedi sotto |
 
 ### Permessi e perché servono
