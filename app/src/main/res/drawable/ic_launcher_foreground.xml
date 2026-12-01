@@ -1,0 +1,20 @@
+<!-- PaperChat: aeroplano di carta a tratto (origami), con una scia tratteggiata. Non è il logo di Telegram. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Rimpicciolito e centrato: resta dentro l'area sicura delle icone adattive (cerchio di 66dp). -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.78" android:scaleY="0.78"
+        android:translateX="2" android:translateY="-3.5">
+    <!-- Ala superiore e corpo -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#000000" android:strokeWidth="3.8" android:strokeLineJoin="round"
+        android:pathData="M27,52 L80,31 L61,79 L51,62 Z" />
+    <!-- Piega centrale -->
+    <path android:strokeColor="#000000" android:strokeWidth="3.8" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M51,62 L80,31" />
+    <!-- Chiglia ripiegata sotto -->
+    <path android:fillColor="#000000" android:strokeColor="#000000" android:strokeWidth="2.4" android:strokeLineJoin="round"
+        android:pathData="M51,62 L48,74 L57,68 Z" />
+    <!-- Scia tratteggiata -->
+    <path android:strokeColor="#000000" android:strokeWidth="3.2" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M24,84 L29,83 M34,81.5 L38.5,79.5 M42.5,77 L46,74.5" />
+    </group>
+</vector>

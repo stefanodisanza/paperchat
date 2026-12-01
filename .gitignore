@@ -1,0 +1,18 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+keystore.properties
+.idea/
+*.iml
+dist/
+# TDLib compilata da tools/build-tdlib.sh (binari e sorgenti generati)
+tdlib/
+# Screenshot reali del Kompakt: dati personali, solo riferimento locale
+design/*.jpg
+.kotlin/
+.DS_Store
+calls/.cxx/
+calls/build/

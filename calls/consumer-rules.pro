@@ -1,0 +1,3 @@
+-keep class org.webrtc.** { *; }
+-keep class org.thunderdog.challegram.voip.** { *; }
+-keep class org.thunderdog.challegram.N { *; }
