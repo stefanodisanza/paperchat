@@ -15,7 +15,7 @@
 | Android minimo | 10 (API 29), target API 35, solo arm64-v8a |
 | File | `dist/PaperChat-1.0.0.apk` (firmato con la chiave di rilascio) |
 | Icona | `store/icon_100.png` (100×100) |
-| Screenshot | `store/screenshots/*.png`: 8 schermate in inglese, 480×800 (risoluzione del Kompakt), chat inventate |
+| Screenshot | `store/screenshots/*.png`: 5 schermate in inglese, 480×800 (risoluzione del Kompakt), chat inventate |
 | Codice sorgente | https://github.com/stefanodisanza/paperchat |
 | Licenza | GPLv3 (il motore delle chiamate viene da Telegram X): il codice sorgente va pubblicato, vedi sotto |
 
