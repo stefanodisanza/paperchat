@@ -76,29 +76,13 @@ First release.
 
 ---
 
-## Changelog
+## Changelog (massimo 250 caratteri)
 
-**🇬🇧 1.0.0 – First release**
-- Chats, groups and channels in pages, designed for E Ink (no scrolling, no animations)
-- Text, voice and round video messages, photos, videos, files, polls, location, contacts
-- Reply to and forward a single message; save received photos, videos and files to the phone
-- Emoji, stickers (animated on tap) and message reactions
-- End-to-end encrypted Telegram voice calls
-- Pinned and starred messages, archive, mute (8 h, 24 h, 1 week, always), groups with topics
-- Personal profile with photo, bio, username, birthday and emoji status
-- Original paper-themed sounds, one per chat; vibration; notifications without Google Play Services
-- English and Italian
+**🇬🇧 1.0.0** (237 caratteri)
+First release: Telegram for E Ink, in pages. Text, voice and round video messages, photos, files, polls; replies, forwarding, reactions, stickers; voice calls; pinned and starred messages, archive, mute, topics; save media; paper sounds.
 
-**🇮🇹 1.0.0 – Prima versione**
-- Chat, gruppi e canali a pagine, pensati per l'E Ink (niente scorrimento, niente animazioni)
-- Messaggi di testo, vocali e videomessaggi tondi, foto, video, file, sondaggi, posizione, contatti
-- Rispondi e inoltra il singolo messaggio; foto, video e file ricevuti salvabili nel telefono
-- Emoji, sticker (animati al tocco) e reazioni ai messaggi
-- Chiamate vocali Telegram cifrate end-to-end
-- Messaggi fissati e preferiti, archivio, silenzia (8 ore, 24 ore, 1 settimana, sempre), gruppi con topic
-- Profilo personale con foto, bio, nome utente, compleanno e stato emoji
-- Suoni originali "di carta", uno per chat; vibrazione; notifiche senza Google Play Services
-- Inglese e italiano
+**🇮🇹 1.0.0** (237 caratteri)
+Prima versione: Telegram per E Ink, a pagine. Testo, vocali, videomessaggi tondi, foto, file, sondaggi; risposte, inoltro, reazioni, sticker; chiamate; messaggi fissati e preferiti, archivio, silenzia, topic; salva media; suoni di carta.
 
 ---
 
