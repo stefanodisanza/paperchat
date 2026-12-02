@@ -86,14 +86,9 @@ Prima versione: Telegram per E Ink, a pagine. Testo, vocali, videomessaggi tondi
 
 ---
 
-## Informativa privacy (da incollare dove il portale la chiede)
-> **PaperChat: Informativa sulla privacy**
-> PaperChat è un client per il servizio Telegram. I messaggi e i dati dell'account sono scambiati direttamente tra il telefono e i server di Telegram, secondo l'informativa di Telegram (telegram.org/privacy); lo sviluppatore di PaperChat non ha server propri e non riceve né raccoglie alcun dato. La copia locale delle chat è salvata solo nella memoria privata dell'app; i messaggi preferiti e le impostazioni (suonerie, lingua) restano solo sul dispositivo. L'app non contiene pubblicità né strumenti di analisi. Microfono, fotocamera e posizione sono usati solo quando l'utente registra, scatta o invia la posizione.
->
-> **PaperChat: Privacy Policy**
-> PaperChat is a client for the Telegram service. Messages and account data are exchanged directly between the phone and Telegram's servers, under Telegram's privacy policy (telegram.org/privacy); PaperChat's developer runs no servers and receives or collects no data. The local copy of chats is stored only in the app's private storage; starred messages and settings (sounds, language) stay on the device. The app contains no ads or analytics. Microphone, camera and location are used only when the user records, takes a picture or sends their location.
-
-Se il portale chiede un **URL** per la privacy policy, il testo sopra va pubblicato su una pagina web.
+## Privacy policy
+Testo completo (inglese e italiano) in `store/PRIVACY.md`. Se il portale chiede un **URL**, dopo il push su GitHub:
+https://github.com/stefanodisanza/paperchat/blob/main/store/PRIVACY.md
 
 ## Terms of Use / EULA
 Testo completo (inglese e italiano) in `store/TERMS.md`. Se il portale chiede un **URL**, dopo il push su GitHub:
