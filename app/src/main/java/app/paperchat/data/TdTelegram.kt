@@ -430,7 +430,27 @@ class TdTelegram(private val ctx: Context) : Telegram {
                 reactions = m.interactionInfo?.reactions?.reactions.orEmpty().mapNotNull { r ->
                     (r.type as? TdApi.ReactionTypeEmoji)?.let { Reaction(it.emoji, r.totalCount, r.isChosen) }
                 },
+                reply = quote(chatId, m),
             )
+    }
+
+    /** Quoted messages, kept: a page asks for the same ones again and again. */
+    private val quotes = java.util.concurrent.ConcurrentHashMap<Long, ReplyQuote>()
+
+    /** The message [m] answers (TDLib usually has it locally), or null. */
+    private fun quote(chatId: Long, m: TdApi.Message): ReplyQuote? {
+        val r = m.replyTo as? TdApi.MessageReplyToMessage ?: return null
+        if (r.messageId == 0L) return null
+        quotes[r.messageId]?.let { return it }
+        val q = runCatching {
+            if (r.chatId == chatId || r.chatId == 0L) {
+                val original = call(TdApi.GetMessage(chatId, r.messageId)) as TdApi.Message
+                ReplyQuote(r.messageId, if (original.isOutgoing) ctx.getString(R.string.you) else senderName(original),
+                    contentText(original.content))
+            } else ReplyQuote(r.messageId, chats[r.chatId]?.title ?: "", contentText(r.content))
+        }.getOrElse { ReplyQuote(r.messageId, "", r.quote?.text?.text ?: ctx.getString(R.string.reply_unavailable)) }
+        quotes[r.messageId] = q
+        return q
     }
 
     override fun availableReactions(chatId: Long, messageId: Long): List<String> {
@@ -463,12 +483,15 @@ class TdTelegram(private val ctx: Context) : Telegram {
 
     private fun topic(topicId: Int): TdApi.MessageTopic? = if (topicId != 0) TdApi.MessageTopicForum(topicId) else null
 
-    override fun send(chatId: Long, text: String, topicId: Int) {
+    private fun replyTo(messageId: Long): TdApi.InputMessageReplyTo? =
+        if (messageId != 0L) TdApi.InputMessageReplyToMessage(messageId, null, 0, "") else null
+
+    override fun send(chatId: Long, text: String, topicId: Int, replyTo: Long) {
         val content = TdApi.InputMessageText(TdApi.FormattedText(text, emptyArray()), null, true)
-        call(TdApi.SendMessage(chatId, topic(topicId), null, null, null, content))
+        call(TdApi.SendMessage(chatId, topic(topicId), replyTo(replyTo), null, null, content))
     }
 
-    override fun send(chatId: Long, out: Outgoing, topicId: Int) {
+    override fun send(chatId: Long, out: Outgoing, topicId: Int, replyTo: Long) {
         fun local(path: String) = TdApi.InputFileLocal(path)
         fun caption(t: String) = TdApi.FormattedText(t, emptyArray())
         val content: TdApi.InputMessageContent = when (out) {
@@ -490,7 +513,7 @@ class TdTelegram(private val ctx: Context) : Telegram {
             is Outgoing.Location -> TdApi.InputMessageLocation(TdApi.Location(out.latitude, out.longitude, out.accuracy))
             is Outgoing.Contact -> TdApi.InputMessageContact(TdApi.Contact(out.phone, out.firstName, out.lastName, "", 0))
         }
-        call(TdApi.SendMessage(chatId, topic(topicId), null, null, null, content))
+        call(TdApi.SendMessage(chatId, topic(topicId), replyTo(replyTo), null, null, content))
     }
 
     override fun vote(chatId: Long, messageId: Long, option: Int) {

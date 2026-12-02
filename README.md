@@ -11,6 +11,15 @@ fumetti a bordo sottile (ricevuti) e spesso (inviati), orario sotto il fumetto, 
 Gli screenshot sono generati dai test con chat inventate.
 
 ## Versione 1.0.0: pronta per Mudita Apps Connect
+- **Rispondi a un messaggio**: tieni premuto un messaggio → *↩ Rispondi*; sopra la barra di scrittura compare
+  "Rispondi a …" con ✕ (o Indietro) per annullare. Le risposte mostrano il messaggio citato sopra il fumetto.
+- **Salva nel telefono** foto, video, videomessaggi e file ricevuti: *⤓ Salva* nel menu del messaggio, o l'icona ⤓ nella
+  foto a schermo intero (ora la foto si apre toccandola) e nel video. Foto e video vanno nella Galleria, album
+  *PaperChat* (Immagini/PaperChat, Film/PaperChat), gli altri file in Download/PaperChat. Nessun permesso richiesto.
+- **Vibrazione** all'arrivo di un messaggio: due impulsi da 350 ms come l'app Messaggi del Kompakt (prima c'erano
+  solo due impulsi da 60 ms, quasi impercettibili). Non con il telefono silenzioso o in Non disturbare.
+  Impostazioni → *All'arrivo di un messaggio*: ☀ Accendi schermo e 〰 Vibra, attivi di default. I canali delle
+  notifiche sono ora `msg2_<suono>` (senza vibrazione di sistema); i suoni sono gli stessi.
 - Elenco chat: le righe riempiono la pagina fino ai pulsanti (sul Kompakt 7 chat per pagina invece di 6).
 - Build di rilascio ottimizzata con R8 (circa 30 MB), regole in `app/proguard-rules.pro` per TDLib e il motore delle chiamate;
   provata sul Kompakt.

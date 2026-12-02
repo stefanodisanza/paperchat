@@ -41,7 +41,8 @@ Client Telegram non ufficiale pensato per lo schermo E Ink del Kompakt.
 PaperChat è un client Telegram non ufficiale disegnato per lo schermo E Ink del Mudita Kompakt: nero su bianco, testo grande e leggibile, pagine invece dello scorrimento e nessuna animazione inutile. L'aspetto riprende l'app Messaggi del Kompakt, così si sente parte del telefono.
 
 • Chat, gruppi e canali, con pagine ‹ › e frecce ▲ ▼ invece dello scorrimento
-• Messaggi di testo, vocali, videomessaggi tondi, foto, video, file, sondaggi, posizione e contatti
+• Messaggi di testo, risposte, vocali, videomessaggi tondi, foto, video, file, sondaggi, posizione e contatti
+• Foto, video e file ricevuti salvabili nella Galleria del telefono
 • Emoji, sticker (anche animati, al tocco) e reazioni ai messaggi
 • Chiamate vocali Telegram cifrate end-to-end
 • Messaggi fissati, preferiti con la stellina, archivio, silenzia per 8 ore, 24 ore, 1 settimana o sempre
@@ -63,10 +64,10 @@ Prima versione.
 **Short description (≤ 80 chars)**
 Unofficial Telegram client designed for the Kompakt's E Ink screen.
 
-**Full description** (462 characters, limit 500)
+**Full description** (471 characters, limit 500)
 PaperChat is an unofficial Telegram client designed for the E Ink screen of the Mudita Kompakt: black on white, large text, pages instead of scrolling, no animations.
 
-Chats, groups with topics and channels; voice and round video messages, photos, files, polls, stickers and reactions; encrypted voice calls; pinned and starred messages, archive, mute; notifications without Google services.
+Chats, groups with topics and channels; replies, voice and round video messages, photos, files, polls, stickers and reactions; encrypted voice calls; pinned and starred messages, archive, mute; notifications without Google services.
 
 Uses the official Telegram API (TDLib); not affiliated with Telegram.
 
@@ -80,21 +81,23 @@ First release.
 **🇬🇧 1.0.0 – First release**
 - Chats, groups and channels in pages, designed for E Ink (no scrolling, no animations)
 - Text, voice and round video messages, photos, videos, files, polls, location, contacts
+- Reply to a single message; save received photos, videos and files to the phone
 - Emoji, stickers (animated on tap) and message reactions
 - End-to-end encrypted Telegram voice calls
 - Pinned and starred messages, archive, mute (8 h, 24 h, 1 week, always), groups with topics
 - Personal profile with photo, bio, username, birthday and emoji status
-- Original paper-themed sounds, one per chat; notifications without Google Play Services
+- Original paper-themed sounds, one per chat; vibration; notifications without Google Play Services
 - English and Italian
 
 **🇮🇹 1.0.0 – Prima versione**
 - Chat, gruppi e canali a pagine, pensati per l'E Ink (niente scorrimento, niente animazioni)
 - Messaggi di testo, vocali e videomessaggi tondi, foto, video, file, sondaggi, posizione, contatti
+- Risposta al singolo messaggio; foto, video e file ricevuti salvabili nel telefono
 - Emoji, sticker (animati al tocco) e reazioni ai messaggi
 - Chiamate vocali Telegram cifrate end-to-end
 - Messaggi fissati e preferiti, archivio, silenzia (8 ore, 24 ore, 1 settimana, sempre), gruppi con topic
 - Profilo personale con foto, bio, nome utente, compleanno e stato emoji
-- Suoni originali "di carta", uno per chat; notifiche senza Google Play Services
+- Suoni originali "di carta", uno per chat; vibrazione; notifiche senza Google Play Services
 - Inglese e italiano
 
 ---

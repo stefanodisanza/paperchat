@@ -4,6 +4,7 @@ import app.paperchat.data.Auth
 import app.paperchat.data.Chat
 import app.paperchat.data.ChatKind
 import app.paperchat.data.ChatPage
+import app.paperchat.data.ReplyQuote
 import app.paperchat.data.CodeVia
 import app.paperchat.data.Event
 import app.paperchat.data.Media
@@ -232,17 +233,26 @@ class FakeTelegram(start: Auth = Auth.Ready, private val english: Boolean = fals
 
     val sentTopics = mutableListOf<Int>()
 
-    override fun send(chatId: Long, text: String, topicId: Int) {
+    val replies = mutableListOf<Long>()
+
+    override fun send(chatId: Long, text: String, topicId: Int, replyTo: Long) {
         sent += chatId to text
+        replies += replyTo
         sentTopics += topicId
-        history.getOrPut(if (topicId != 0) chatId * 1000 + topicId else chatId) { mutableListOf() }.add(0, Message(nextId++, chatId, NOW, true, "", text, Sending.SENT, false))
+        history.getOrPut(if (topicId != 0) chatId * 1000 + topicId else chatId) { mutableListOf() }.add(0, Message(nextId++, chatId, NOW, true, "", text, Sending.SENT, false,
+            reply = if (replyTo != 0L) quoteOf(chatId, replyTo) else null))
         val i = chats.indexOfFirst { it.id == chatId }
         if (i >= 0) chats[i] = chats[i].copy(lastText = text, lastDate = NOW, lastOutgoing = true)
         listeners.emit(Event.MessagesChanged(chatId))
     }
 
-    override fun send(chatId: Long, out: Outgoing, topicId: Int) {
+    private fun quoteOf(chatId: Long, id: Long): ReplyQuote? = history[chatId]?.firstOrNull { it.id == id }?.let {
+        ReplyQuote(id, if (it.outgoing) "Tu" else it.sender.ifEmpty { chats.firstOrNull { c -> c.id == chatId }?.title ?: "" }, it.text)
+    }
+
+    override fun send(chatId: Long, out: Outgoing, topicId: Int, replyTo: Long) {
         sentOut += chatId to out
+        replies += replyTo
         val media: Media? = when (out) {
             is Outgoing.Sticker -> Media.Sticker(out.s)
             is Outgoing.Voice -> Media.Voice(VOICE, out.duration)

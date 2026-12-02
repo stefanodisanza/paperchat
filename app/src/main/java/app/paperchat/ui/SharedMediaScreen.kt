@@ -259,13 +259,13 @@ class SharedMediaScreen(act: MainActivity, private val resolveChat: () -> Long?)
             SharedKind.STARRED -> when (it.url) {
                 // url holds the kind of media of the starred message
                 "photo" -> act.push(PhotoScreen(main, it.fileId))
-                "video" -> download(it.fileId) { p -> act.push(VideoScreen(main, str(R.string.tab_starred), p, false)) }
+                "video" -> download(it.fileId) { p -> act.push(VideoScreen(main, str(R.string.tab_starred), p, false, save = true)) }
                 "voice" -> download(it.fileId) { p -> runCatching { VoicePlayer.play(it.fileId, p) {} } }
                 "file" -> download(it.fileId) { p -> openFile(main, p, it.title) }
                 else -> act.push(app.paperkit.TextPagerScreen(act, str(R.string.tab_starred), it.title, Kit.BODY))
             }
             SharedKind.PHOTOS -> {
-                if (it.video) download(it.fileId) { p -> act.push(VideoScreen(main, str(R.string.shared_title), p, false)) }
+                if (it.video) download(it.fileId) { p -> act.push(VideoScreen(main, str(R.string.shared_title), p, false, save = true)) }
                 else act.push(PhotoScreen(main, it.fileId))
             }
             SharedKind.VOICE -> download(it.fileId) { p ->
@@ -298,10 +298,13 @@ class SharedMediaScreen(act: MainActivity, private val resolveChat: () -> Long?)
 }
 
 /** A photo on the whole page, dithered for the 16 grays of the screen. */
-class PhotoScreen(act: MainActivity, private val fileId: Int) : Screen(act) {
+class PhotoScreen(act: MainActivity, private val fileId: Int, private val title: String = "") : Screen(act) {
     override fun build(): View {
         val root = Ink.column(act)
-        Kit.backBar(act, root, str(R.string.tab_photos)) { act.back() }
+        val bar = Kit.backBar(act, root, title.ifEmpty { str(R.string.tab_photos) }) { act.back() }
+        // Save to the phone's Gallery, as Telegram's "Salva nella galleria".
+        bar.addView(Kit.tapIcon(act, R.drawable.ic_save, str(R.string.save_gallery)) { saveToPhone(act as MainActivity, this, fileId, Gallery.newName("jpg")) },
+            Kit.iconParams(act))
         val img = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
         root.addView(img, Ink.fill())
         val side = maxOf(act.resources.displayMetrics.widthPixels, act.resources.displayMetrics.heightPixels)

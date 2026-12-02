@@ -37,6 +37,18 @@ class DebugActivity : Activity() {
             finish()
             return
         }
+        // Debug: saving to the Gallery (a small test picture), result in files/save-test.txt.
+        if (intent.getBooleanExtra("savetest", false)) {
+            val f = File(cacheDir, "save-test.jpg")
+            f.outputStream().use { out ->
+                android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888)
+                    .apply { eraseColor(android.graphics.Color.GRAY) }.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, out)
+            }
+            val r = runCatching { app.paperchat.ui.Gallery.save(this, f.absolutePath, "PaperChat_test.jpg") }
+            File(filesDir, "save-test.txt").writeText(r.fold({ "ok: $it" }, { "error: $it" }))
+            finish()
+            return
+        }
         // Debug: does the call engine load on this phone? Writes its protocol versions.
         if (intent.getBooleanExtra("versions", false)) {
             val r = runCatching { org.thunderdog.challegram.voip.TgCallsController.versions().joinToString() }

@@ -130,7 +130,7 @@ class SettingsScreen(act: MainActivity) : Screen(act) {
     override fun build(): View {
         val root = Ink.column(act)
         Kit.backBar(act, root, str(R.string.settings)) { act.back() }
-        val body = Ink.column(act).apply { setPadding(dp(14), dp(10), dp(14), dp(10)) }
+        val body = Ink.column(act).apply { setPadding(dp(14), dp(6), dp(14), dp(6)) }
         root.addView(body, Ink.fill())
 
         // Notifications: always connected, every 15 minutes, or off.
@@ -154,14 +154,22 @@ class SettingsScreen(act: MainActivity) : Screen(act) {
             }, Ink.full(act, 8))
         }
 
-        // Wake the screen for new messages (so the lock screen shows them): label and choice on one row.
-        val wake = Ink.row(act)
-        wake.addView(Kit.small(act, str(R.string.wake_screen)).apply { maxLines = 3 }, LinearLayout.LayoutParams(0, -2, 1f))
-        wake.addView(Ink.choice(act, listOf(str(R.string.yes), str(R.string.no)),
-            if (app.paperchat.notify.Notifier.wakeEnabled(act)) 0 else 1, Kit.SMALL) { i ->
-            app.paperchat.notify.Notifier.setWake(act, i == 0)
-        }, LinearLayout.LayoutParams(dp(140), -2))
-        body.addView(wake, Ink.full(act, 4))
+        // When a message arrives: wake the screen (so the lock screen shows it) and vibrate. Two on/off buttons
+        // on one row, to keep the whole page on the screen (no scrolling on E Ink).
+        body.addView(Kit.small(act, str(R.string.on_new_message)), Ink.full(act, 2))
+        val arrive = Ink.row(act)
+        fun toggle(label: Int, on: Boolean, set: (Boolean) -> Unit) = Ink.button(act, str(label), Kit.SMALL) {}.apply {
+            isSelected = on
+            setOnClickListener { isSelected = !isSelected; set(isSelected) }
+        }
+        arrive.addView(toggle(R.string.wake_short, app.paperchat.notify.Notifier.wakeEnabled(act)) {
+            app.paperchat.notify.Notifier.setWake(act, it)
+        }, Ink.cell(act, 3, weight = 1.6f))
+        arrive.addView(toggle(R.string.vibrate_short, app.paperchat.notify.Notifier.vibrateEnabled(act)) {
+            app.paperchat.notify.Notifier.setVibrate(act, it)
+            if (it) app.paperchat.notify.Notifier.vibrate(act)
+        }, Ink.cell(act, 3))
+        body.addView(arrive, Ink.full(act, 2))
         // Language: the phone's, or Italian / English for this app only.
         val lang = Ink.row(act)
         lang.addView(Kit.small(act, str(R.string.language)), LinearLayout.LayoutParams(dp(56), -2))
@@ -178,7 +186,7 @@ class SettingsScreen(act: MainActivity) : Screen(act) {
             act.push(OnboardingScreen(act as MainActivity) { act.back() })
         }, Ink.cell(act, 3))
         body.addView(extra, Ink.full(act, 2))
-        body.addView(Kit.small(act, str(R.string.version, BuildConfig.VERSION_NAME)), Ink.full(act, 6))
+        body.addView(Kit.small(act, str(R.string.version, BuildConfig.VERSION_NAME)), Ink.full(act, 2))
         body.addView(View(act), Ink.fill())
         lateinit var out: TextView
         out = Ink.button(act, str(R.string.logout), Kit.BODY) {

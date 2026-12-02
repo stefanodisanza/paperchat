@@ -100,6 +100,14 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
     var selected: Message? = null
         private set
 
+    /** The message the next one answers ("Rispondi"), null for a normal message. */
+    var replyingTo: Message? = null
+        private set
+    private var writable = false
+    private lateinit var replyBar: LinearLayout
+    private lateinit var replyLabel: TextView
+    private lateinit var replyText: TextView
+
     /** Which panel is open under the writing bar. */
     enum class Panel { NONE, EMOJI, ATTACH, ACTIONS }
     var panel = Panel.NONE
@@ -165,7 +173,25 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         root.addView(areaFrame, Ink.fill())
         root.addView(Kit.thickLine(act), Kit.thickParams(act))
         val closed = topic?.closed == true && !chat.admin
-        root.addView(if (chat.canWrite && !closed) writingBar() else readOnlyBar(if (closed) str(R.string.topic_closed) else str(R.string.read_only)), Ink.full())
+        writable = chat.canWrite && !closed
+        // "Rispondi a …": the quoted message over the writing bar, with ✕ to drop it, as in Telegram.
+        replyBar = Ink.row(act).apply { visibility = View.GONE; setPadding(dp(14), dp(4), dp(4), dp(4)) }
+        val replyTexts = Ink.column(act)
+        replyLabel = Kit.text(act, "", Kit.SMALL, bold = true)
+        replyText = Kit.small(act, "")
+        replyTexts.addView(replyLabel, Ink.full())
+        replyTexts.addView(replyText, Ink.full())
+        replyBar.addView(View(act).apply { setBackgroundColor(Color.BLACK) }, LinearLayout.LayoutParams(dp(3), -1).apply { marginEnd = dp(8) })
+        replyBar.addView(replyTexts, LinearLayout.LayoutParams(0, -2, 1f))
+        replyBar.addView(Kit.text(act, "✕", Kit.NAME).apply {
+            gravity = Gravity.CENTER
+            background = Kit.pressable(act, 6)
+            isClickable = true
+            contentDescription = str(R.string.reply_cancel)
+            setOnClickListener { setReply(null) }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        root.addView(replyBar, Ink.full())
+        root.addView(if (writable) writingBar() else readOnlyBar(if (closed) str(R.string.topic_closed) else str(R.string.read_only)), Ink.full())
         panelHost = FrameLayout(act).apply { visibility = View.GONE }
         root.addView(panelHost, Ink.full())
 
@@ -244,6 +270,7 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
 
     override fun onBack(): Boolean {
         if (panel != Panel.NONE) { toggle(panel); return true }
+        if (replyingTo != null) { setReply(null); return true }
         return false
     }
 
@@ -436,6 +463,7 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         }
         val maxW = (width * 0.85f).toInt()
         // Stickers and images keep their fixed size: pages are measured before the pictures arrive.
+        m.reply?.let { q -> col.addView(quoteView(q, m.outgoing, maxW), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(2) }) }
         val body = content(m, maxW, maxLines, maxImage)
         // Long press: the message menu (star, pin, copy), as in Telegram.
         body.isLongClickable = true
@@ -457,12 +485,28 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         return col
     }
 
+    /** The quoted message over a reply: a bar on the side, who wrote it and the first line of the text. */
+    private fun quoteView(q: app.paperchat.data.ReplyQuote, outgoing: Boolean, maxW: Int): View {
+        val row = Ink.row(act).apply { setPadding(dp(4), dp(2), dp(4), dp(2)) }
+        row.addView(View(act).apply { setBackgroundColor(Color.BLACK) }, LinearLayout.LayoutParams(dp(3), -1).apply { marginEnd = dp(6) })
+        val col = Ink.column(act)
+        if (q.sender.isNotEmpty()) col.addView(Kit.text(act, q.sender, Kit.SMALL, bold = true))
+        col.addView(Kit.small(act, q.text.replace('\n', ' ')).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+        row.addView(col, LinearLayout.LayoutParams(-2, -2))
+        row.minimumWidth = 0
+        (col.getChildAt(col.childCount - 1) as TextView).maxWidth = maxW - dp(20)
+        if (outgoing) row.gravity = Gravity.END
+        return row
+    }
+
     /** The bubble (or sticker, or round video) of a message. Sizes are fixed before loading, for paging. */
     private fun content(m: Message, maxW: Int, maxLines: Int, maxImage: Int): View {
         return when (val media = m.media) {
             null -> textBubble(m.text, m.outgoing, maxW, maxLines)
             is Media.Sticker -> stickerView(media)
-            is Media.Photo -> imageBubble(m, media.fileId, media.width, media.height, media.caption, null, maxW, maxImage) {}
+            is Media.Photo -> imageBubble(m, media.fileId, media.width, media.height, media.caption, null, maxW, maxImage) {
+                act.push(PhotoScreen(main, media.fileId, chat.title))
+            }
             is Media.Video -> imageBubble(m, media.thumbFileId, media.width, media.height, media.caption,
                 str(R.string.video_label, SendPreviewScreen.duration(media.duration)), maxW, maxImage) { playVideo(media.fileId, false) }
             is Media.VideoNote -> roundVideo(media)
@@ -614,7 +658,7 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
     private fun playVideo(fileId: Int, round: Boolean) {
         act.notice(str(R.string.opening))
         act.async(this, { tg.download(fileId) }) { r ->
-            r.getOrNull()?.let { act.push(VideoScreen(main, chat.title, it, round)) } ?: act.notice(str(R.string.download_failed))
+            r.getOrNull()?.let { act.push(VideoScreen(main, chat.title, it, round, save = true)) } ?: act.notice(str(R.string.download_failed))
         }
     }
 
@@ -702,20 +746,49 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         box.addView(quick, Ink.full())
         box.addView(Kit.small(act, m.text.replace('\n', ' ')).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }, Ink.full())
         val isStarred = m.id in starred
-        val r1 = Ink.row(act)
-        r1.addView(Ink.button(act, str(if (isStarred) R.string.star_remove else R.string.star_add), Kit.SMALL) { star(m) }, Ink.cell(act, 3))
-        r1.addView(Ink.button(act, str(if (m.pinned) R.string.pin_remove else R.string.pin_add), Kit.SMALL) { pin(m) }, Ink.cell(act, 3))
-        box.addView(r1, Ink.full())
-        val r2 = Ink.row(act)
-        r2.addView(Ink.button(act, str(R.string.copy), Kit.SMALL) {
+        // Two buttons per row: Rispondi, Copia, Preferito, Fissa, then Salva (photos, videos, files) and Chiudi.
+        val buttons = mutableListOf<View>()
+        if (writable && m.sending == Sending.SENT) buttons += Ink.button(act, str(R.string.reply), Kit.SMALL) { toggle(Panel.ACTIONS); setReply(m) }
+        buttons += Ink.button(act, str(R.string.copy), Kit.SMALL) {
             act.getSystemService(android.content.ClipboardManager::class.java)
                 .setPrimaryClip(android.content.ClipData.newPlainText("PaperChat", m.text))
             act.notice(str(R.string.copied))
             toggle(Panel.ACTIONS)
-        }, Ink.cell(act, 3))
-        r2.addView(Ink.button(act, str(R.string.close), Kit.SMALL) { toggle(Panel.ACTIONS) }, Ink.cell(act, 3))
-        box.addView(r2, Ink.full())
+        }
+        buttons += Ink.button(act, str(if (isStarred) R.string.star_remove else R.string.star_add), Kit.SMALL) { star(m) }
+        buttons += Ink.button(act, str(if (m.pinned) R.string.pin_remove else R.string.pin_add), Kit.SMALL) { pin(m) }
+        savable(m)?.let { (fileId, name) -> buttons += Ink.button(act, str(R.string.save_media), Kit.SMALL) { toggle(Panel.ACTIONS); saveMedia(fileId, name) } }
+        buttons += Ink.button(act, str(R.string.close), Kit.SMALL) { toggle(Panel.ACTIONS) }
+        buttons.chunked(2).forEach { pair ->
+            val r = Ink.row(act)
+            pair.forEach { r.addView(it, Ink.cell(act, 3)) }
+            if (pair.size == 1) r.addView(View(act), Ink.cell(act, 3, height = 1))
+            box.addView(r, Ink.full())
+        }
         return box
+    }
+
+    /** File and name to save for a message with a photo, video, round video or file; null for the others. */
+    private fun savable(m: Message): Pair<Int, String>? = when (val media = m.media) {
+        is Media.Photo -> media.fileId to Gallery.newName("jpg")
+        is Media.Video -> media.fileId to Gallery.newName("mp4")
+        is Media.VideoNote -> media.fileId to Gallery.newName("mp4")
+        is Media.Document -> media.fileId to media.name
+        else -> null
+    }
+
+    private fun saveMedia(fileId: Int, name: String) = saveToPhone(main, this, fileId, name)
+
+    fun setReply(m: Message?) {
+        replyingTo = m
+        if (!::replyBar.isInitialized) return
+        replyBar.visibility = if (m == null) View.GONE else View.VISIBLE
+        if (m == null) return
+        val who = if (m.outgoing) str(R.string.you) else m.sender.ifEmpty { chat.title }
+        replyLabel.text = str(R.string.reply_to, who)
+        replyText.text = m.text.replace('\n', ' ')
+        field?.requestFocus()
+        area.post { render() }
     }
 
     private fun star(m: Message) {
@@ -795,7 +868,9 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
 
     private fun sendOut(out: Outgoing) {
         if (starts.size > 1) { starts.clear(); starts += 0 }
-        act.async(this, { tg.send(chat.id, out, topicId) }) { r ->
+        val replyId = replyingTo?.id ?: 0L
+        setReply(null)
+        act.async(this, { tg.send(chat.id, out, topicId, replyId) }) { r ->
             r.onSuccess { loadNewest() }.onFailure { act.notice(it.message ?: str(R.string.send_failed)) }
         }
     }
@@ -1007,9 +1082,12 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         if (text.isEmpty()) return
         f.setText("")
         if (starts.size > 1) { starts.clear(); starts += 0 }
-        act.async(this, { tg.send(chat.id, text, topicId) }) { r ->
+        val reply = replyingTo
+        setReply(null)
+        act.async(this, { tg.send(chat.id, text, topicId, reply?.id ?: 0L) }) { r ->
             r.onSuccess { loadNewest() }.onFailure {
                 f.setText(text)
+                setReply(reply)
                 act.notice(it.message ?: str(R.string.send_failed))
             }
         }
@@ -1022,5 +1100,17 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         const val SQUARE = 384
         /** Remembered while the app runs, as in Telegram. */
         private var videoNoteMode = false
+    }
+}
+
+/** Downloads a received file and copies it to the phone's Gallery (or Download), telling the user where. */
+fun saveToPhone(main: MainActivity, owner: app.paperkit.Screen, fileId: Int, name: String) {
+    main.notice(main.getString(R.string.opening))
+    main.async(owner, {
+        val path = main.tg.download(fileId) ?: error("download")
+        Gallery.save(main, path, name)
+    }) { r ->
+        r.onSuccess { main.notice(main.getString(if (it == Gallery.Kind.FILE) R.string.saved_file else R.string.saved_media)) }
+            .onFailure { main.notice(main.getString(R.string.save_failed)) }
     }
 }

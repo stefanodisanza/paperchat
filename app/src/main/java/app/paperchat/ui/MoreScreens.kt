@@ -334,12 +334,16 @@ class SendPreviewScreen(act: MainActivity, private val chat: Chat, private val i
  * Plays a video or a round video message once, on a white page. Video is motion by nature:
  * it moves only while the user asked for it, then the screen is still again.
  */
-class VideoScreen(act: MainActivity, private val title: String, private val path: String, private val roundShape: Boolean) : Screen(act) {
+class VideoScreen(act: MainActivity, private val title: String, private val path: String, private val roundShape: Boolean,
+                  private val save: Boolean = false) : Screen(act) {
     private lateinit var video: VideoView
 
     override fun build(): View {
         val root = Ink.column(act)
-        Kit.backBar(act, root, title) { act.back() }
+        val bar = Kit.backBar(act, root, title) { act.back() }
+        if (save) bar.addView(Kit.tapIcon(act, R.drawable.ic_save, str(R.string.save_gallery)) {
+            act.async(this, { Gallery.save(act, path, Gallery.newName("mp4")) }) { r -> act.notice(str(if (r.isSuccess) R.string.saved_media else R.string.save_failed)) }
+        }, Kit.iconParams(act))
         val frame = FrameLayout(act)
         root.addView(frame, Ink.fill())
         video = VideoView(act).apply {

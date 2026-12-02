@@ -62,6 +62,9 @@ object Notifier {
         nm.deleteNotificationChannel(OLD_CHANNEL)
         // v2 played its own sound on a silent channel: the Kompakt's lock screen hides silent notifications.
         nm.deleteNotificationChannel("messages_v2")
+        // msg_<sound> vibrated with the system's short pattern, often not felt: PaperChat now vibrates by itself
+        // (setting "Vibrazione"), so the channels are msg2_<sound>, without vibration. Same sounds.
+        nm.notificationChannels.filter { it.id.startsWith("msg_") }.forEach { nm.deleteNotificationChannel(it.id) }
         // The system plays PaperChat's sound files: allow it to read them (grants do not survive a restart).
         SoundSynth.IDS.forEach { grantSound(context, it) }
         nm.createNotificationChannel(NotificationChannel(CHANNEL_SERVICE, context.getString(R.string.channel_connection),
@@ -96,7 +99,7 @@ object Notifier {
      * alert (lock screen, silent mode, Do Not Disturb handled by Android).
      */
     fun channelFor(context: Context, soundId: String): String {
-        val id = "msg_$soundId"
+        val id = "msg2_$soundId"
         val nm = context.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(id) != null) return id
         val attrs = android.media.AudioAttributes.Builder()
@@ -107,8 +110,7 @@ object Notifier {
             NotificationManager.IMPORTANCE_HIGH).apply {
             setShowBadge(true)
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE
-            enableVibration(true)
-            vibrationPattern = longArrayOf(0, 60, 80, 60)
+            enableVibration(false)
             when (soundId) {
                 SoundPlayer.NONE -> setSound(null, null)
                 SoundPlayer.SYSTEM -> setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, attrs)
@@ -160,8 +162,50 @@ object Notifier {
             .setAutoCancel(true)
             .build()
         app.getSystemService(NotificationManager::class.java).notify(id(e.chatId), n)
+        vibrate(app)
         wakeScreen(app)
     }
+
+    /** Setting "Vibrazione per i nuovi messaggi" (on by default). */
+    fun vibrateEnabled(context: Context): Boolean {
+        val v by Prefs(context).bool("vibrate", true)
+        return v
+    }
+
+    fun setVibrate(context: Context, on: Boolean) { var v by Prefs(context).bool("vibrate", true); v = on }
+
+    private var lastVibration = -10_000L
+    /** How many times PaperChat vibrated (for the tests). */
+    var vibrations = 0
+        private set
+
+    /** Tests: forget the last vibration (the clock starts again in every test). */
+    fun resetVibration() { lastVibration = -10_000L }
+
+    /**
+     * Two clear pulses, as a phone does for an SMS. Not with the phone on silent or in Do Not Disturb,
+     * and at most once every few seconds when many messages arrive together.
+     */
+    fun vibrate(context: Context) {
+        if (!vibrateEnabled(context)) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastVibration < 3000) return
+        val audio = context.getSystemService(android.media.AudioManager::class.java)
+        if (audio.ringerMode == android.media.AudioManager.RINGER_MODE_SILENT) return
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (nm.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL) return
+        lastVibration = now
+        vibrations++
+        runCatching {
+            val attrs = android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_INSTANT).build()
+            context.getSystemService(android.os.Vibrator::class.java)
+                .vibrate(android.os.VibrationEffect.createWaveform(PATTERN, -1), attrs)
+        }
+    }
+
+    /** Off, on, off, on (ms): the same as the Kompakt's Messages app. */
+    val PATTERN = longArrayOf(0, 350, 250, 350)
 
     /** Setting "Accendi lo schermo all'arrivo di un messaggio" (on by default). */
     fun wakeEnabled(context: Context): Boolean {

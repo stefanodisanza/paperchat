@@ -177,6 +177,15 @@
     <string name="copy">Copia</string>
     <string name="copied">Copiato</string>
     <string name="close">Chiudi</string>
+    <string name="reply">↩ Rispondi</string>
+    <string name="reply_to">Rispondi a %1$s</string>
+    <string name="reply_cancel">Annulla risposta</string>
+    <string name="reply_unavailable">Messaggio non disponibile</string>
+    <string name="save_media">⤓ Salva</string>
+    <string name="save_gallery">Salva nel telefono</string>
+    <string name="saved_media">Salvato nella Galleria, album PaperChat</string>
+    <string name="saved_file">Salvato in Download/PaperChat</string>
+    <string name="save_failed">Impossibile salvare</string>
     <string name="starred_added">Aggiunto ai preferiti (Profilo → Media → Preferiti)</string>
     <string name="starred_removed">Tolto dai preferiti</string>
     <string name="pinned_label">📌 Messaggio fissato</string>
@@ -304,5 +313,8 @@
     <string name="call_speaker">Vivavoce</string>
     <string name="react">Reazione</string>
     <string name="wake_screen">Accendi lo schermo all\'arrivo di un messaggio</string>
+    <string name="on_new_message">All\'arrivo di un messaggio (nero = attivo)</string>
+    <string name="wake_short">☀ Accendi schermo</string>
+    <string name="vibrate_short">〰 Vibra</string>
     <string name="sounds">Suoni</string>
 </resources>

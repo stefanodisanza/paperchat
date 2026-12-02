@@ -161,8 +161,8 @@ class FeaturesTest {
         assertEquals(3, giulia.number)
         assertEquals(android.app.Notification.VISIBILITY_PRIVATE, giulia.visibility)
         // One channel per sound: the system plays PaperChat's sound (a real alert, shown on the lock screen).
-        assertEquals("msg_volo", giulia.channelId)
-        val channel = nm.getNotificationChannel("msg_volo")
+        assertEquals("msg2_volo", giulia.channelId)
+        val channel = nm.getNotificationChannel("msg2_volo")
         assertTrue(channel.canShowBadge())
         assertNotNull("the channel plays a sound", channel.sound)
 

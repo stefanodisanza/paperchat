@@ -43,10 +43,11 @@ interface Telegram {
     /** Sponsored messages Telegram wants shown in a channel (required by the API terms). */
     fun sponsored(chatId: Long): List<Sponsored>
 
-    fun send(chatId: Long, text: String, topicId: Int = 0)
+    /** [replyTo]: the message this one answers (0 = none), as Telegram's "Rispondi". */
+    fun send(chatId: Long, text: String, topicId: Int = 0, replyTo: Long = 0)
 
     /** Photos, videos, files, voice and round video messages, stickers, polls, locations, contacts. */
-    fun send(chatId: Long, out: Outgoing, topicId: Int = 0)
+    fun send(chatId: Long, out: Outgoing, topicId: Int = 0, replyTo: Long = 0)
 
     fun vote(chatId: Long, messageId: Long, option: Int)
 
@@ -286,7 +287,12 @@ data class Message(
     val pinned: Boolean = false,
     /** Emoji reactions under the bubble. */
     val reactions: List<Reaction> = emptyList(),
+    /** The message this one answers, shown as a quote on top of the bubble. */
+    val reply: ReplyQuote? = null,
 )
+
+/** The quoted message of a reply: who wrote it and its text (or a placeholder like "[Foto]"). */
+data class ReplyQuote(val messageId: Long, val sender: String, val text: String)
 
 data class Reaction(val emoji: String, val count: Int, val chosen: Boolean)
 

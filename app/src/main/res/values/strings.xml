@@ -178,6 +178,15 @@
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="close">Close</string>
+    <string name="reply">↩ Reply</string>
+    <string name="reply_to">Reply to %1$s</string>
+    <string name="reply_cancel">Cancel reply</string>
+    <string name="reply_unavailable">Message not available</string>
+    <string name="save_media">⤓ Save</string>
+    <string name="save_gallery">Save to the phone</string>
+    <string name="saved_media">Saved to the Gallery, PaperChat album</string>
+    <string name="saved_file">Saved in Download/PaperChat</string>
+    <string name="save_failed">Could not save</string>
     <string name="starred_added">Starred (Profile → Media → Starred)</string>
     <string name="starred_removed">Removed from starred</string>
     <string name="pinned_label">📌 Pinned message</string>
@@ -305,5 +314,8 @@
     <string name="call_speaker">Speaker</string>
     <string name="react">React</string>
     <string name="wake_screen">Turn the screen on when a message arrives</string>
+    <string name="on_new_message">When a message arrives (black = on)</string>
+    <string name="wake_short">☀ Screen on</string>
+    <string name="vibrate_short">〰 Vibrate</string>
     <string name="sounds">Sounds</string>
 </resources>
