@@ -516,6 +516,10 @@ class TdTelegram(private val ctx: Context) : Telegram {
         call(TdApi.SendMessage(chatId, topic(topicId), replyTo(replyTo), null, null, content))
     }
 
+    override fun forward(fromChatId: Long, messageId: Long, toChatId: Long) {
+        call(TdApi.ForwardMessages(toChatId, null, fromChatId, longArrayOf(messageId), null, false, false))
+    }
+
     override fun vote(chatId: Long, messageId: Long, option: Int) {
         call(TdApi.SetPollAnswer(chatId, messageId, intArrayOf(option)))
     }

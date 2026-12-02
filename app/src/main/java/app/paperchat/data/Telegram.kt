@@ -49,6 +49,9 @@ interface Telegram {
     /** Photos, videos, files, voice and round video messages, stickers, polls, locations, contacts. */
     fun send(chatId: Long, out: Outgoing, topicId: Int = 0, replyTo: Long = 0)
 
+    /** Forwards a message to another chat, with "Inoltrato da …" as in Telegram. */
+    fun forward(fromChatId: Long, messageId: Long, toChatId: Long)
+
     fun vote(chatId: Long, messageId: Long, option: Int)
 
     /** Emoji reactions this message accepts, most used first (Telegram's quick row). */

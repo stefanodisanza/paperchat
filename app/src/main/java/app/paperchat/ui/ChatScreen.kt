@@ -746,9 +746,12 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         box.addView(quick, Ink.full())
         box.addView(Kit.small(act, m.text.replace('\n', ' ')).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }, Ink.full())
         val isStarred = m.id in starred
-        // Two buttons per row: Rispondi, Copia, Preferito, Fissa, then Salva (photos, videos, files) and Chiudi.
+        // Two buttons per row: Rispondi, Inoltra, Copia, Preferito, Fissa, Salva (photos, videos, files), Chiudi.
         val buttons = mutableListOf<View>()
         if (writable && m.sending == Sending.SENT) buttons += Ink.button(act, str(R.string.reply), Kit.SMALL) { toggle(Panel.ACTIONS); setReply(m) }
+        if (m.sending == Sending.SENT && m.media !is Media.Poll) buttons += Ink.button(act, str(R.string.forward), Kit.SMALL) {
+            toggle(Panel.ACTIONS); forward(m)
+        }
         buttons += Ink.button(act, str(R.string.copy), Kit.SMALL) {
             act.getSystemService(android.content.ClipboardManager::class.java)
                 .setPrimaryClip(android.content.ClipData.newPlainText("PaperChat", m.text))
@@ -758,13 +761,15 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
         buttons += Ink.button(act, str(if (isStarred) R.string.star_remove else R.string.star_add), Kit.SMALL) { star(m) }
         buttons += Ink.button(act, str(if (m.pinned) R.string.pin_remove else R.string.pin_add), Kit.SMALL) { pin(m) }
         savable(m)?.let { (fileId, name) -> buttons += Ink.button(act, str(R.string.save_media), Kit.SMALL) { toggle(Panel.ACTIONS); saveMedia(fileId, name) } }
-        buttons += Ink.button(act, str(R.string.close), Kit.SMALL) { toggle(Panel.ACTIONS) }
+        val close = Ink.button(act, str(R.string.close), Kit.SMALL) { toggle(Panel.ACTIONS) }
         buttons.chunked(2).forEach { pair ->
             val r = Ink.row(act)
             pair.forEach { r.addView(it, Ink.cell(act, 3)) }
-            if (pair.size == 1) r.addView(View(act), Ink.cell(act, 3, height = 1))
+            // With an odd number of actions "Chiudi" completes the last row; otherwise it gets a row of its own.
+            if (pair.size == 1) r.addView(close, Ink.cell(act, 3))
             box.addView(r, Ink.full())
         }
+        if (buttons.size % 2 == 0) box.addView(close, LinearLayout.LayoutParams(-1, -2).apply { val g = dp(3); setMargins(g, g, g, g) })
         return box
     }
 
@@ -778,6 +783,18 @@ class ChatScreen(act: MainActivity, chat: Chat, val topic: app.paperchat.data.To
     }
 
     private fun saveMedia(fileId: Int, name: String) = saveToPhone(main, this, fileId, name)
+
+    /** "Inoltra": pick a chat from the list (pages, as the chat list), then the message goes there. */
+    private fun forward(m: Message) {
+        val picker = ForwardPickerScreen(main) { target ->
+            act.back()
+            act.async(this, { tg.forward(chat.id, m.id, target.id) }) { r ->
+                r.onSuccess { act.notice(str(R.string.forwarded_to, target.title)) }
+                    .onFailure { act.notice(it.message ?: str(R.string.send_failed)) }
+            }
+        }
+        act.push(picker)
+    }
 
     fun setReply(m: Message?) {
         replyingTo = m
@@ -1112,5 +1129,52 @@ fun saveToPhone(main: MainActivity, owner: app.paperkit.Screen, fileId: Int, nam
     }) { r ->
         r.onSuccess { main.notice(main.getString(if (it == Gallery.Kind.FILE) R.string.saved_file else R.string.saved_media)) }
             .onFailure { main.notice(main.getString(R.string.save_failed)) }
+    }
+}
+
+/** The chats to forward a message to, in pages with ‹ ›, as the contacts list. Channels one cannot write in are marked. */
+class ForwardPickerScreen(act: MainActivity, private val pick: (Chat) -> Unit) : Screen(act) {
+    private val main get() = act as MainActivity
+    private var chats: List<Chat> = emptyList()
+    private lateinit var list: LinearLayout
+    private lateinit var label: TextView
+    private lateinit var prev: TextView
+    private lateinit var next: TextView
+    var page = 0
+        private set
+
+    override fun build(): View {
+        val root = Ink.column(act)
+        Kit.backBar(act, root, str(R.string.forward_to)) { act.back() }
+        list = Ink.column(act).apply { setPadding(dp(6), dp(4), dp(6), 0) }
+        root.addView(list, Ink.fill())
+        val footer = Ink.row(act).apply { setPadding(dp(6), dp(2), dp(6), dp(4)) }
+        prev = Ink.button(act, "‹", Ink.TITLE) { if (page > 0) { page--; act.turned(); show() } }
+            .apply { contentDescription = str(app.paperkit.R.string.paper_prev_desc) }
+        next = Ink.button(act, "›", Ink.TITLE) { if ((page + 1) * perPage() < chats.size) { page++; act.turned(); show() } }
+            .apply { contentDescription = str(app.paperkit.R.string.paper_next_desc) }
+        label = Kit.text(act, "").apply { gravity = Gravity.CENTER }
+        footer.addView(prev, Ink.cell(act, 3)); footer.addView(label, Ink.cell(act, 3)); footer.addView(next, Ink.cell(act, 3))
+        root.addView(footer, Ink.full())
+        list.addOnLayoutChangeListener { _, _, t, _, b, _, ot, _, ob -> if (b - t != ob - ot) list.post { show() } }
+        act.async(this, { main.tg.chats(0, 200).chats }) { r -> chats = r.getOrDefault(emptyList()); show() }
+        return root
+    }
+
+    private fun perPage() = maxOf(1, (list.height - list.paddingTop) / dp(Kit.ROW_DP))
+
+    private fun show() {
+        if (list.height == 0) return
+        val n = perPage()
+        list.removeAllViews()
+        chats.drop(page * n).take(n).forEach { c ->
+            list.addView(listRow(c.title, if (c.canWrite) "" else str(R.string.read_only)) {
+                if (c.canWrite) pick(c) else act.notice(str(R.string.read_only))
+            }, LinearLayout.LayoutParams(-1, dp(Kit.ROW_DP)))
+        }
+        val pages = maxOf(1, (chats.size + n - 1) / n)
+        label.text = "${page + 1} / $pages"
+        prev.isEnabled = page > 0
+        next.isEnabled = page + 1 < pages
     }
 }

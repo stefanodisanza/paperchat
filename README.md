@@ -13,6 +13,9 @@ Gli screenshot sono generati dai test con chat inventate.
 ## Versione 1.0.0: pronta per Mudita Apps Connect
 - **Rispondi a un messaggio**: tieni premuto un messaggio → *↩ Rispondi*; sopra la barra di scrittura compare
   "Rispondi a …" con ✕ (o Indietro) per annullare. Le risposte mostrano il messaggio citato sopra il fumetto.
+- **Inoltra**: nel menu del messaggio, apre l'elenco delle chat a pagine; il messaggio arriva con "Inoltrato da…".
+  Il menu ha sempre file pari di pulsanti (Rispondi | Inoltra, Copia | Preferito, Fissa | Chiudi; con Salva, Chiudi
+  occupa una riga intera).
 - **Salva nel telefono** foto, video, videomessaggi e file ricevuti: *⤓ Salva* nel menu del messaggio, o l'icona ⤓ nella
   foto a schermo intero (ora la foto si apre toccandola) e nel video. Foto e video vanno nella Galleria, album
   *PaperChat* (Immagini/PaperChat, Film/PaperChat), gli altri file in Download/PaperChat. Nessun permesso richiesto.

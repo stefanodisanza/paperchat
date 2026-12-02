@@ -179,6 +179,9 @@
     <string name="close">Chiudi</string>
     <string name="reply">↩ Rispondi</string>
     <string name="reply_to">Rispondi a %1$s</string>
+    <string name="forward">↪ Inoltra</string>
+    <string name="forward_to">Inoltra a…</string>
+    <string name="forwarded_to">Inoltrato a %1$s</string>
     <string name="reply_cancel">Annulla risposta</string>
     <string name="reply_unavailable">Messaggio non disponibile</string>
     <string name="save_media">⤓ Salva</string>

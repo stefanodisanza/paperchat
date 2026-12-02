@@ -133,6 +133,25 @@ class ReplySaveVibrateTest {
     }
 
     @Test
+    fun forwardAMessage() {
+        click("Giulia Bianchi")
+        val target = "Allora ci vediamo alle otto davanti al cinema?"
+        bubble(target).performLongClick(); idle()
+        // Even rows: Rispondi | Inoltra, Copia | Preferito, Fissa | Chiudi.
+        val labels = listOf("↩ Rispondi", "↪ Inoltra", "Copia", "★ Preferito", "📌 Fissa in alto", "Chiudi")
+        val tops = labels.map { val p = IntArray(2); view(it).getLocationOnScreen(p); p[1] }
+        assertEquals(3, tops.distinct().size)
+        click("↪ Inoltra")
+        assertTrue(act.current is app.paperchat.ui.ForwardPickerScreen)
+        shoot("66_forward_picker")
+        click("Calcetto del giovedì")
+        assertTrue(act.current is ChatScreen)
+        val original = fake.history(1, 0, 40).first { it.text == target }
+        assertEquals(Triple(1L, original.id, 2L), fake.forwarded.single())
+        assertEquals("Inoltrato a Calcetto del giovedì", ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
     fun saveReceivedMediaToTheGallery() {
         val store = Robolectric.setupContentProvider(FakeMediaStore::class.java, "media")
         click("Giulia Bianchi")

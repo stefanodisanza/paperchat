@@ -234,6 +234,15 @@ class FakeTelegram(start: Auth = Auth.Ready, private val english: Boolean = fals
     val sentTopics = mutableListOf<Int>()
 
     val replies = mutableListOf<Long>()
+    /** (from chat, message, to chat) */
+    val forwarded = mutableListOf<Triple<Long, Long, Long>>()
+
+    override fun forward(fromChatId: Long, messageId: Long, toChatId: Long) {
+        forwarded += Triple(fromChatId, messageId, toChatId)
+        val m = history[fromChatId]?.firstOrNull { it.id == messageId } ?: return
+        history.getOrPut(toChatId) { mutableListOf() }.add(0, m.copy(id = nextId++, chatId = toChatId, outgoing = true, sender = "", date = NOW))
+        listeners.emit(Event.MessagesChanged(toChatId))
+    }
 
     override fun send(chatId: Long, text: String, topicId: Int, replyTo: Long) {
         sent += chatId to text

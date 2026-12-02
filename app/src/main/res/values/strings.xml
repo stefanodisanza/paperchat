@@ -180,6 +180,9 @@
     <string name="close">Close</string>
     <string name="reply">↩ Reply</string>
     <string name="reply_to">Reply to %1$s</string>
+    <string name="forward">↪ Forward</string>
+    <string name="forward_to">Forward to…</string>
+    <string name="forwarded_to">Forwarded to %1$s</string>
     <string name="reply_cancel">Cancel reply</string>
     <string name="reply_unavailable">Message not available</string>
     <string name="save_media">⤓ Save</string>
